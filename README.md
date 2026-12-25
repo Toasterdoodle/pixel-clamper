@@ -20,7 +20,15 @@ The examples use the default `average` method. All four images are 576 × 384 pi
 | `nearest` | Picks the center pixel, favoring the lower right for even dimensions | Reversing an integer upscale |
 | `mode` | Picks the most frequent exact color, including alpha. Ties go to the first color encountered in reading order. | Pixel art with stray pixels |
 
-For example, if a 3 × 3 block has eight red pixels and a blue center, `average` produces a reddish blend, `nearest` picks blue, and `mode` picks red.
+### Same sprite, three sampling methods
+
+Each method samples the same 288 × 288 mushroom sprite in **12 × 12 px blocks**. All three outputs show the resulting 24 × 24 grid at the original image size.
+
+| Original | `average` | `nearest` | `mode` |
+| :---: | :---: | :---: | :---: |
+| ![Red mushroom with a speckled cap under tiny stars](docs/examples/mushroom.png) | ![Blended cap shading and dim stars](docs/examples/mushroom-average.png) | ![Bright square stars and white highlights in the eyes](docs/examples/mushroom-nearest.png) | ![Solid bands of cap color and only four yellow stars](docs/examples/mushroom-mode.png) |
+
+Look at the tiny stars. `average` blends them into the dark sky. `nearest` turns each star at a block’s center into a bright square. `mode` keeps only the four larger stars where yellow covers most of the block.
 
 **To recover a 4× upscale**, use 4 px blocks, `nearest`, and `--compact`. A 128 × 128 image becomes 32 × 32. Exact recovery requires an aligned grid where each original pixel was copied into a solid 4 × 4 square. If the upscale was smoothed or saved as JPEG, the original colors may already be lost.
 
