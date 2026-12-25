@@ -207,7 +207,7 @@ def optimize(regions, limit):
         temperature = max(1., temperature * .7)
 
 
-def abstract(image, grid_size, colors=32, saturation=1.1):
+def abstract(image, grid_size, colors=64, saturation=1.1):
     """Return an RGB palette image with optional separate block opacity."""
     if image.mode == "RGBA" and not image.getchannel("A").getbbox():
         return Image.new("RGBA", grid_size)

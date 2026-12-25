@@ -34,7 +34,7 @@ def sample_grid(image, size, method):
     return grid
 
 
-def pixelate(image, size, compact, method="average", *, colors=32, saturation=1.1,
+def pixelate(image, size, compact, method="average", *, colors=64, saturation=1.1,
              long_side=None):
     image = ImageOps.exif_transpose(image)
     image = image.convert("RGBA" if image.has_transparency_data else "RGB")
@@ -79,7 +79,7 @@ def main():
     parser.add_argument("--compact", action="store_true", help="one pixel per block")
     parser.add_argument("--method", choices=("average", "nearest", "mode", "gerstner"),
                         default="average", help="sampling method (default average)")
-    parser.add_argument("--colors", type=int, help="Gerstner palette limit (default 32)")
+    parser.add_argument("--colors", type=int, help="Gerstner palette limit (default 64)")
     parser.add_argument("--saturation", type=float, help="Gerstner Lab chroma multiplier (default 1.1)")
     args = parser.parse_args()
     if args.block_size < 1:
@@ -88,7 +88,7 @@ def main():
                                         (args.long_side, args.colors, args.saturation)):
         parser.error("--long-side, --colors and --saturation require --method gerstner")
     if args.colors is None:
-        args.colors = 32
+        args.colors = 64
     if args.saturation is None:
         args.saturation = 1.1
     if args.colors < 1 or args.colors > 256:

@@ -61,7 +61,7 @@ class GerstnerTests(unittest.TestCase):
             Image.new("RGB", (10, 20), "red").save(path)
             cmd = [sys.executable, "-B", str(SCRIPTS / "pixelate.py"), str(path)]
             subprocess.run(cmd + ["--method", "gerstner"], capture_output=True, check=True)
-            self.assertTrue(path.with_name("test-pixelated-12px-gerstner-32c.png").is_file())
+            self.assertTrue(path.with_name("test-pixelated-12px-gerstner-64c.png").is_file())
             subprocess.run(cmd + ["--method", "gerstner", "--colors", "3", "--long-side",
                                    "8", "--compact", "--saturation", "0"],
                            capture_output=True, check=True)

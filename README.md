@@ -40,21 +40,21 @@ Use `--method gerstner` to turn a photo or illustration into pixel art with a li
 
 ### Gerstner palette comparison
 
-Only the palette limit changes here. All four previews use the [same sunset](docs/examples/sunset.png), **12 px blocks** (a 48 × 32 grid), and 1.1× saturation.
+Only the palette limit changes here. All five previews use the [same sunset](docs/examples/sunset.png), **12 px blocks** (a 48 × 32 grid), and 1.1× saturation.
 
-| 4 colors | 8 colors | 16 colors | 32-color limit · default |
-| :---: | :---: | :---: | :---: |
-| ![Four-color sunset with broad silhouettes](docs/examples/sunset-gerstner-4c.png) | ![Eight-color sunset with separate mountain layers](docs/examples/sunset-gerstner-8c.png) | ![Sixteen-color sunset with bands of light on the lake](docs/examples/sunset-gerstner-16c.png) | ![Sunset with a 32-color limit and finer shading in the sky and water](docs/examples/sunset-gerstner-32c.png) |
+| 4 colors | 8 colors | 16 colors | 32 colors | 64 colors · default |
+| :---: | :---: | :---: | :---: | :---: |
+| ![Four-color sunset with broad silhouettes](docs/examples/sunset-gerstner-4c.png) | ![Eight-color sunset with separate mountain layers](docs/examples/sunset-gerstner-8c.png) | ![Sixteen-color sunset with bands of light on the lake](docs/examples/sunset-gerstner-16c.png) | ![Sunset with a 32-color limit and finer shading in the sky and water](docs/examples/sunset-gerstner-32c.png) | ![Sunset with a 64-color limit and subtle shading in the mountains and lake](docs/examples/sunset-gerstner-64c.png) |
 
-The 32-color setting uses 30 distinct RGB colors in this image. Look at the reflection below the sun. As the palette grows, more shades separate the bright water from the shoreline. Some edges also move because Gerstner optimizes the regions and the palette together.
+The palette limit is a maximum. This sunset uses 30 distinct RGB colors at the 32-color setting and 56 at the 64-color setting. Look at the reflection below the sun. As the palette grows, more shades separate the bright water from the shoreline. Some edges also move because Gerstner optimizes the regions and the palette together.
 
-> $pixelate-image Use Gerstner on sunset.png with 12 px blocks. Make four PNGs with palette limits of 4, 8, 16, and 32 colors.
+> $pixelate-image Use Gerstner on sunset.png with 12 px blocks. Make five PNGs with palette limits of 4, 8, 16, 32, and 64 colors.
 
 To reproduce the comparison from the repository root, run the following commands. Add `--compact` to export 48 × 32 sprites.
 
 ```sh
 python -m pip install numpy
-for colors in 4 8 16 32; do
+for colors in 4 8 16 32 64; do
   python pixelate-image/scripts/pixelate.py docs/examples/sunset.png \
     --method gerstner --block-size 12 --colors "$colors" -o "sunset-${colors}c.png"
 done
@@ -63,7 +63,7 @@ done
 | Gerstner option | Effect |
 | --- | --- |
 | `--long-side` | Set the longer grid dimension and round the shorter one to preserve aspect ratio. Use this in place of `--block-size`. |
-| `--colors` | Limit the RGB palette to 1–256 colors. The default is **32**. Some images use fewer colors. |
+| `--colors` | Limit the RGB palette to 1–256 colors. The default is **64**. Some images use fewer colors. |
 | `--saturation` | Multiply Lab chroma by 0–10. The default is 1.1. Use 1 for no boost or 0 for grayscale. |
 
 This iterative method uses more time and memory than fixed-grid sampling. Start with a modest source image and a grid around 48 pixels across. The RGB limit applies before file encoding. Alpha is averaged separately, so a transparent PNG can have more distinct RGBA values.

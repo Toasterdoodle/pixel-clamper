@@ -23,11 +23,11 @@ Use the requested positive integer in source pixels per side. If unspecified, us
 For adaptive pixel art from a photo or illustration, use `--method gerstner` with NumPy and Pillow. This implements the automated method in [Timothy Gerstner’s thesis, Chapter 4](https://cragl.cs.gmu.edu/pixelate/gerstner_thesis.pdf). It learns new colors and adjusts region boundaries. Use nearest for exact pixel recovery.
 
 ```sh
-python3 scripts/pixelate.py "/path/photo.jpg" --method gerstner --long-side 48 --colors 32 --compact
+python3 scripts/pixelate.py "/path/photo.jpg" --method gerstner --long-side 48 --colors 64 --compact
 ```
 
 - Use `--long-side` for an aspect-preserving target grid or `--block-size` for a block scale. Choose one. The default is 12 px blocks.
-- `--colors` is an upper bound from 1 to 256 (default 32). `--saturation` scales Lab chroma (default 1.1, neutral 1). Use PNG for the limited palette. Report the palette limit with the result.
+- `--colors` is an upper bound from 1 to 256 (default 64). `--saturation` scales Lab chroma (default 1.1, neutral 1). Use PNG for the limited palette. Report the palette limit with the result.
 - Use `--compact` for a native sprite. Omit it for a full-resolution preview. Large sources and dense grids take more time and memory.
 
 ## Output
