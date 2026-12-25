@@ -1,6 +1,6 @@
 # Pixel Clamper
 
-Turn a still image into a mosaic with the `$pixelate-image` Codex skill. Choose a block size in pixels and the script fills each square with its average color. Processing runs locally and leaves the original file untouched.
+The `$pixelate-image` Codex skill processes still images. Choose a block size and sampling method to make a mosaic or recover the native grid of an upscaled sprite. Processing runs locally and leaves the original file untouched.
 
 ## Before and after
 
@@ -10,7 +10,21 @@ Turn a still image into a mosaic with the `$pixelate-image` Codex skill. Choose 
 | **12 px blocks · default** | **32 px blocks** |
 | ![At 12 px, the sun and mountains have stepped outlines](docs/examples/sunset-pixelated-12px.png) | ![At 32 px, the landscape becomes an abstract grid of colors](docs/examples/sunset-pixelated-32px.png) |
 
-All four images are 576 × 384 pixels. At 12 px per block, the scene has 48 blocks across. At 32 px, it has just 18. For a similar look on a larger photo, increase the block size in proportion to the width.
+The examples use the default `average` method. All four images are 576 × 384 pixels. At 12 px per block, the scene has 48 blocks across. At 32 px, it has just 18. For a similar look on a larger photo, increase the block size in proportion to the width.
+
+## Choose a sampling method
+
+| Method | How each block gets its color | Best for |
+| --- | --- | --- |
+| `average` (default) | Blends the colors, weighting them by opacity | Photos and smooth mosaics |
+| `nearest` | Picks the center pixel, favoring the lower right for even dimensions | Reversing an integer upscale |
+| `mode` | Picks the most frequent exact color, including alpha. Ties go to the first color encountered in reading order. | Pixel art with stray pixels |
+
+For example, if a 3 × 3 block has eight red pixels and a blue center, `average` produces a reddish blend, `nearest` picks blue, and `mode` picks red.
+
+**To recover a 4× upscale**, use 4 px blocks, `nearest`, and `--compact`. A 128 × 128 image becomes 32 × 32. Exact recovery requires an aligned grid where each original pixel was copied into a solid 4 × 4 square. If the upscale was smoothed or saved as JPEG, the original colors may already be lost.
+
+Use PNG to keep sampled colors intact. Both `nearest` and `mode` select existing colors. JPEG compression can introduce new ones.
 
 ## Install in Codex
 
@@ -27,6 +41,8 @@ The script requires Python 3 with Pillow 11 or newer. If your Python environment
 
 - **Quick start** — “$pixelate-image Pixelate this photo with 12 px blocks.”
 - **Compare sizes** — “$pixelate-image Make three PNGs from sunset.png using 4, 12, and 32 px blocks.”
+- **Restore pixel art** — “$pixelate-image Undo the 4× upscale of hero.png using nearest neighbor. Save the native grid as hero-original.png.”
+- **Clean up stray pixels** — “$pixelate-image Use mode sampling on 3 × 3 blocks of noisy.png and save one pixel per block.”
 - **Make a sprite** — “$pixelate-image Use 12 px blocks and export one pixel per block as sprite.png.”
 
 By default, the script saves a full-size PNG beside the source, such as `sunset-pixelated-12px.png`. It refuses to overwrite existing files.
@@ -46,7 +62,7 @@ python -m pip install "Pillow>=11"
 Recreate the 12 px example from the included illustration.
 
 ```sh
-python pixelate-image/scripts/pixelate.py docs/examples/sunset.png --block-size 12 -o mosaic.png
+python pixelate-image/scripts/pixelate.py docs/examples/sunset.png --method average --block-size 12 -o mosaic.png
 ```
 
 Export the same grid as a **48 × 32** sprite.
@@ -55,8 +71,21 @@ Export the same grid as a **48 × 32** sprite.
 python pixelate-image/scripts/pixelate.py docs/examples/sunset.png -b 12 --compact -o sprite.png
 ```
 
+For your own upscaled sprites, substitute your filenames and scale factors below.
+
+```sh
+# Restore a clean 4× upscale.
+python pixelate-image/scripts/pixelate.py hero.png -b 4 --method nearest --compact -o hero-original.png
+
+# Reduce a noisy 3× upscale using the most common color in each block.
+python pixelate-image/scripts/pixelate.py noisy.png -b 3 --method mode --compact -o cleaned.png
+```
+
+Omit `--compact` to keep the full image dimensions with any method. When you omit `-o`, non-default methods get distinct filenames such as `hero-pixelated-4px-nearest-compact.png`.
+
 | Option | Effect |
 | --- | --- |
+| `--method` | Choose `average` (default), `nearest`, or `mode`. |
 | `-b`, `--block-size` | Square side length in source pixels. Accepts positive integers and defaults to 12. |
 | `-o`, `--output` | Choose a new PNG, WebP, or JPEG path. PNG and WebP support transparency. JPEG uses a white background. |
 | `--compact` | Save one pixel per block, including partial blocks at the right and bottom edges. |
