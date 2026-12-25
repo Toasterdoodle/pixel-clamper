@@ -34,6 +34,49 @@ Look at the tiny stars. `average` blends them into the dark sky. `nearest` turns
 
 Use PNG to keep sampled colors intact. Both `nearest` and `mode` select existing colors. JPEG compression can introduce new ones.
 
+## Gerstner pixelated abstraction
+
+Use `--method gerstner` to turn a photo or illustration into pixel art with a limited palette. The algorithm adjusts the boundaries of the regions it samples as it learns the colors. It can create new colors, so use `nearest` for exact sprite recovery.
+
+### Gerstner palette comparison
+
+Only the palette limit changes here. All four previews use the [same sunset](docs/examples/sunset.png), **12 px blocks** (a 48 × 32 grid), and 1.1× saturation.
+
+| 4 colors | 8 colors | 16 colors | 32-color limit · default |
+| :---: | :---: | :---: | :---: |
+| ![Four-color sunset with broad silhouettes](docs/examples/sunset-gerstner-4c.png) | ![Eight-color sunset with separate mountain layers](docs/examples/sunset-gerstner-8c.png) | ![Sixteen-color sunset with bands of light on the lake](docs/examples/sunset-gerstner-16c.png) | ![Sunset with a 32-color limit and finer shading in the sky and water](docs/examples/sunset-gerstner-32c.png) |
+
+The 32-color setting uses 30 distinct RGB colors in this image. Look at the reflection below the sun. As the palette grows, more shades separate the bright water from the shoreline. Some edges also move because Gerstner optimizes the regions and the palette together.
+
+> $pixelate-image Use Gerstner on sunset.png with 12 px blocks. Make four PNGs with palette limits of 4, 8, 16, and 32 colors.
+
+To reproduce the comparison from the repository root, run the following commands. Add `--compact` to export 48 × 32 sprites.
+
+```sh
+python -m pip install numpy
+for colors in 4 8 16 32; do
+  python pixelate-image/scripts/pixelate.py docs/examples/sunset.png \
+    --method gerstner --block-size 12 --colors "$colors" -o "sunset-${colors}c.png"
+done
+```
+
+| Gerstner option | Effect |
+| --- | --- |
+| `--long-side` | Set the longer grid dimension and round the shorter one to preserve aspect ratio. Use this in place of `--block-size`. |
+| `--colors` | Limit the RGB palette to 1–256 colors. The default is **32**. Some images use fewer colors. |
+| `--saturation` | Multiply Lab chroma by 0–10. The default is 1.1. Use 1 for no boost or 0 for grayscale. |
+
+This iterative method uses more time and memory than fixed-grid sampling. Start with a modest source image and a grid around 48 pixels across. The RGB limit applies before file encoding. Alpha is averaged separately, so a transparent PNG can have more distinct RGBA values.
+
+<details>
+<summary>Algorithm and implementation choices</summary>
+
+This is an independent implementation of Chapter 4 of Timothy Gerstner’s [*Pixelated Abstraction* (Rutgers, 2013)](https://cragl.cs.gmu.edu/pixelate/gerstner_thesis.pdf). It alternates modified SLIC segmentation with mass-constrained deterministic annealing in CIELAB. Each region uses its current palette color for segmentation. The algorithm smooths positions toward four neighbors by 40%, filters region colors bilaterally, and splits palette entries along principal axes as the temperature falls. It cools by a factor of 0.7 to a final temperature of 1.
+
+Implementation choices include a local 3 × 3 candidate grid, spatial weight 10, a 3 × 3 bilateral filter with spatial and color standard deviations of 1 and 10, and a 40-iteration limit per temperature. Paired colors start at ±0.4 Lab units, split above 1 unit of separation, and converge below 0.05 total palette movement. Transparent inputs use opacity-weighted colors. The interactive tools in Chapter 6 are outside this automated mode.
+
+</details>
+
 ## Install in Codex
 
 1. Paste this prompt into Codex.
@@ -43,7 +86,7 @@ Use PNG to keep sampled colors intact. Both `nearest` and `mode` select existing
 2. Restart Codex to load the skill.
 3. Attach a still image or give Codex a local file path and try one of the prompts below.
 
-The script requires Python 3 with Pillow 11 or newer. If your Python environment already has Pillow, you can check its version with `python3 -c "import PIL; print(PIL.__version__)"`. If needed, follow the virtual environment setup below and tell Codex to use that environment's Python.
+The script requires Python 3 with Pillow 11 or newer. Gerstner also requires NumPy. If your Python environment already has Pillow, you can check its version with `python3 -c "import PIL; print(PIL.__version__)"`. If needed, follow the virtual environment setup below and tell Codex to use that environment's Python.
 
 ## Use it in Codex
 
@@ -64,7 +107,7 @@ git clone https://github.com/Toasterdoodle/pixel-clamper.git
 cd pixel-clamper
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install "Pillow>=11"
+python -m pip install "Pillow>=11" numpy
 ```
 
 Recreate the 12 px example from the included illustration.
@@ -93,9 +136,9 @@ Omit `--compact` to keep the full image dimensions with any method. When you omi
 
 | Option | Effect |
 | --- | --- |
-| `--method` | Choose `average` (default), `nearest`, or `mode`. |
+| `--method` | Choose `average` (default), `nearest`, `mode`, or `gerstner`. |
 | `-b`, `--block-size` | Square side length in source pixels. Accepts positive integers and defaults to 12. |
 | `-o`, `--output` | Choose a new PNG, WebP, or JPEG path. PNG and WebP support transparency. JPEG uses a white background. |
-| `--compact` | Save one pixel per block, including partial blocks at the right and bottom edges. |
+| `--compact` | Save one pixel per grid cell. Fixed-grid methods include partial edge blocks. |
 
 Pixelation can leave sensitive details guessable. Use opaque redaction for information that must stay private.
