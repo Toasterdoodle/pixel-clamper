@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pixelate Image"
+  short_description: "Pixelate photos with a custom block size"
+  default_prompt: "Use $pixelate-image to pixelate this image with 12 px blocks."
